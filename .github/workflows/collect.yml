@@ -18,17 +18,20 @@ jobs:
     timeout-minutes: 58
     steps:
       - uses: actions/checkout@v4
+      - run: pip install --quiet pypdf
       - name: Collect
         continue-on-error: true
         timeout-minutes: 52
         env:
-          BO_MINUTES: "48"
+          BO_MINUTES: "46"
+          GH_TOKEN: ${{ github.token }}
         run: python3 scripts/collect.py
       - name: Save
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf tmp_pdf
           git add data
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -q -m "Gazette archive update ($(date -u +%Y-%m-%dT%H:%MZ))"
