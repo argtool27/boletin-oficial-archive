@@ -34,7 +34,7 @@ UA = "boletin-oficial-archive (+https://github.com/argtool27/boletin-oficial-arc
 START = dt.date(2023, 1, 2)
 SECTIONS = ["primera", "segunda", "tercera", "cuarta"]
 DEADLINE = time.time() + 60 * float(os.environ.get("BO_MINUTES", "48"))
-PAUSE = float(os.environ.get("BO_PAUSE", "4"))
+PAUSE = float(os.environ.get("BO_PAUSE", "8"))
 RECHECK_DAYS = 3
 TMP = ROOT / "tmp_pdf"
 
@@ -53,7 +53,8 @@ def opener():
 def fetch(op, url, data=None, headers=None):
     if time.time() > DEADLINE:
         raise Stop("time budget used")
-    for i in range(3):
+    waits = 0
+    for i in range(5):
         try:
             rq = urllib.request.Request(url, data=data, headers=headers or {})
             with op.open(rq, timeout=180) as r:
@@ -62,17 +63,20 @@ def fetch(op, url, data=None, headers=None):
             return b
         except urllib.error.HTTPError as e:
             if e.code == 429:
-                time.sleep(180)
-                if i == 2:
+                waits += 1
+                if waits > 3 or time.time() + 600 > DEADLINE:
                     raise Stop("site asked us to slow down repeatedly")
+                time.sleep(600)  # the site asked for a pause: wait ten minutes
                 continue
-            if e.code in (404, 500) and i == 2:
-                raise
+            if e.code in (404, 500):
+                time.sleep(PAUSE)
+                raise  # no edition that day (holiday) or no such section
             time.sleep(10 * (i + 1))
         except Exception:
-            if i == 2:
+            if i >= 2:
                 raise
             time.sleep(10 * (i + 1))
+    raise RuntimeError(f"{url}: gave up")
 
 
 def clean(s):
@@ -174,6 +178,11 @@ def main():
                 res, n = do_day(d, s)
             except Stop:
                 raise
+            except urllib.error.HTTPError as e:
+                log.append(f"{d} {s}: HTTP {e.code}")
+                if e.code in (404, 500) and d not in recent:
+                    done[f"{d}_{s}"] = f"no edition (HTTP {e.code})"
+                continue
             except Exception as e:
                 log.append(f"{d} {s}: {str(e)[:160]}")
                 continue
