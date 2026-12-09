@@ -1,0 +1,16 @@
+name: Copy originals to Backblaze (manual)
+on:
+  workflow_dispatch:
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy every release file not yet in the bucket
+        env:
+          GH_TOKEN: ${{ github.token }}
+          B2_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          B2_APP_KEY: ${{ secrets.B2_APP_KEY }}
+          B2_BUCKET: ${{ secrets.B2_BUCKET }}
+        run: python3 scripts/b2.py backfill ${{ github.repository }}

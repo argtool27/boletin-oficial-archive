@@ -113,7 +113,14 @@ def release_upload(path, day):
                         "--notes", "Original whole-section PDFs of the Boletín Oficial for this month, as downloaded from boletinoficial.gob.ar."],
                        capture_output=True, env=env)
     r = subprocess.run(["gh", "release", "upload", tag, str(path)], capture_output=True, env=env)
-    return r.returncode == 0 or b"already exists" in r.stderr
+    ok = r.returncode == 0 or b"already exists" in r.stderr
+    try:
+        sys.path.insert(0, str(pathlib.Path(__file__).parent))
+        import b2
+        b2.upload(str(path), f"boletin-oficial-archive/{tag}/{pathlib.Path(path).name}")
+    except Exception as e:
+        print("B2 copy skipped:", str(e)[:160])
+    return ok
 
 
 def do_day(day, sec):
