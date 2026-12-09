@@ -34,7 +34,7 @@ UA = "boletin-oficial-archive (+https://github.com/argtool27/boletin-oficial-arc
 START = dt.date(2023, 1, 2)
 SECTIONS = ["primera", "segunda", "tercera", "cuarta"]
 DEADLINE = time.time() + 60 * float(os.environ.get("BO_MINUTES", "48"))
-PAUSE = float(os.environ.get("BO_PAUSE", "8"))
+PAUSE = float(os.environ.get("BO_PAUSE", "30"))
 RECHECK_DAYS = 3
 TMP = ROOT / "tmp_pdf"
 
@@ -64,9 +64,9 @@ def fetch(op, url, data=None, headers=None):
         except urllib.error.HTTPError as e:
             if e.code == 429:
                 waits += 1
-                if waits > 3 or time.time() + 600 > DEADLINE:
+                if waits > 2 or time.time() + 900 > DEADLINE:
                     raise Stop("site asked us to slow down repeatedly")
-                time.sleep(600)  # the site asked for a pause: wait ten minutes
+                time.sleep(900)  # the site asked for a pause: wait fifteen minutes
                 continue
             if e.code in (404, 500):
                 time.sleep(PAUSE)
