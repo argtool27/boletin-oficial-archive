@@ -1,5 +1,6 @@
 {
 "added_last_run": 1000,
+"complete": 0,
 "day_sections_complete": 33,
 "day_sections_total": 5736,
 "done": {
@@ -37,6 +38,7 @@
 "2026-12-05_3": 0,
 "2026-12-05_4": 0
 },
+"done_pdf": {},
 "errors_last_run": [
 "2026-12-09 primera: https://www.boletinoficial.gob.ar/detalleAviso/primera/351498/20261209: HTTP Error 429: Too Many Requests",
 "2026-12-09 segunda: https://www.boletinoficial.gob.ar/detalleAviso/segunda/A1552284/20261209: HTTP Error 429: Too Many Requests",
@@ -69,5 +71,16 @@
 "2026-11-24 segunda: https://www.boletinoficial.gob.ar/detalleAviso/segunda/A1547995/20261124: HTTP Error 429: Too Many Requests",
 "2026-11-24 tercera: https://www.boletinoficial.gob.ar/detalleAviso/tercera/2421019/20261124: HTTP Error 429: Too Many Requests"
 ],
-"last_run": "2026-12-09T16:24:16+00:00"
+"last_run": "2026-12-09T16:42:39+00:00",
+"log_last_run": [
+"2026-12-09 cuarta: date mismatch",
+"2026-12-08 primera: HTTP Error 500: Internal Server Error",
+"2026-12-08 segunda: HTTP Error 500: Internal Server Error",
+"2026-12-08 tercera: HTTP Error 500: Internal Server Error",
+"2026-12-08 cuarta: HTTP Error 500: Internal Server Error",
+"2026-12-07 primera: HTTP Error 500: Internal Server Error",
+"stopped: site asked us to slow down repeatedly"
+],
+"saved_last_run": 3,
+"total": 5736
 }
