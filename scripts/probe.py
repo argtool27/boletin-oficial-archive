@@ -1,30 +1,34 @@
-"""Inspect how the gazette serves whole-section PDFs (manual run)."""
+"""Check which day a whole-section PDF covers, with and without first opening that day's page (manual run)."""
+import base64
+import http.cookiejar
+import io
 import json
 import re
 import urllib.parse
 import urllib.request
 
+import pypdf
+
 UA = "boletin-oficial-archive (+https://github.com/argtool27/boletin-oficial-archive)"
+B = "https://www.boletinoficial.gob.ar"
 
 
-def req(url, data=None, headers=None):
-    h = {"User-Agent": UA}
-    h.update(headers or {})
-    with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=h), timeout=120) as r:
-        return r.status, dict(r.headers), r.read()
+def first_text(b):
+    r = pypdf.PdfReader(io.BytesIO(b))
+    return len(r.pages), re.sub(r"\s+", " ", (r.pages[0].extract_text() or ""))[:300], re.sub(r"\s+", " ", (r.pages[1].extract_text() or ""))[:400]
 
 
-s, h, b = req("https://www.boletinoficial.gob.ar/js/downloadPdf.js")
-print("JS::", re.sub(r"\s+", " ", b.decode("utf-8", "replace"))[:4000])
-for body in [{"nombreSeccion": "segunda", "fechaPublicacion": "20231106"}]:
-    try:
-        s, h, b = req("https://www.boletinoficial.gob.ar/pdf/download_section", urllib.parse.urlencode(body).encode(),
-                      {"Content-Type": "application/x-www-form-urlencoded; charset=UTF-8", "X-Requested-With": "XMLHttpRequest"})
-        print("POST", s, h.get("Content-Type"), len(b), b[:300])
+for sec, day in [("segunda", "20231106"), ("primera", "20240315")]:
+    for mode in ["plain", "session"]:
+        cj = http.cookiejar.CookieJar()
+        op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
+        op.addheaders = [("User-Agent", UA)]
+        if mode == "session":
+            op.open(f"{B}/seccion/{sec}/{day}", timeout=60).read()
+        data = urllib.parse.urlencode({"nombreSeccion": sec, "fechaPublicacion": day}).encode()
+        rq = urllib.request.Request(f"{B}/pdf/download_section", data, {"Content-Type": "application/x-www-form-urlencoded; charset=UTF-8", "X-Requested-With": "XMLHttpRequest"})
         try:
-            j = json.loads(b)
-            print("KEYS", list(j.keys()), {k: (str(v)[:120]) for k, v in j.items()})
+            b = base64.b64decode(json.loads(op.open(rq, timeout=120).read())["pdfBase64"])
+            print("RES", sec, day, mode, len(b), first_text(b))
         except Exception as e:
-            print("not json", e)
-    except Exception as e:
-        print("ERR", e)
+            print("ERR", sec, day, mode, e)
