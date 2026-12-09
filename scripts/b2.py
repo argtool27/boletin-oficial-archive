@@ -49,29 +49,39 @@ def exists(name):
 
 
 def upload(path, name):
-    """Upload one file (up to 5 GB) unless a file of that name is already stored. Returns True when stored."""
+    """Upload one file (up to 5 GB) unless a file of that name is already stored. Returns True when stored.
+    B2 asks clients to fetch a fresh upload URL and back off when it answers 429/503, so up to 6 tries."""
     if not enabled():
         return False
+    import time
     try:
         if exists(name):
             return True
-        a = auth()
-        u = _call(a["api"] + "/b2api/v3/b2_get_upload_url", {"bucketId": a["bucket"]}, {"Authorization": a["token"]})
-        sha1 = hashlib.sha1()
-        with open(path, "rb") as fh:
-            for chunk in iter(lambda: fh.read(1 << 20), b""):
-                sha1.update(chunk)
-        size = os.path.getsize(path)
-        with open(path, "rb") as fh:
-            req = urllib.request.Request(u["uploadUrl"], data=fh, method="POST", headers={
-                "Authorization": u["authorizationToken"], "X-Bz-File-Name": urllib.parse.quote(name, safe="/"),
-                "Content-Type": "b2/x-auto", "Content-Length": str(size), "X-Bz-Content-Sha1": sha1.hexdigest()})
-            with urllib.request.urlopen(req, timeout=3600) as r:
-                r.read()
-        return True
     except Exception as e:
-        print(f"B2 upload failed for {name}: {str(e)[:200]}")
-        return False
+        print(f"B2 check failed for {name}: {str(e)[:200]}")
+    sha1 = hashlib.sha1()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            sha1.update(chunk)
+    size = os.path.getsize(path)
+    for i in range(6):
+        try:
+            a = auth()
+            u = _call(a["api"] + "/b2api/v3/b2_get_upload_url", {"bucketId": a["bucket"]}, {"Authorization": a["token"]})
+            with open(path, "rb") as fh:
+                req = urllib.request.Request(u["uploadUrl"], data=fh, method="POST", headers={
+                    "Authorization": u["authorizationToken"], "X-Bz-File-Name": urllib.parse.quote(name, safe="/"),
+                    "Content-Type": "b2/x-auto", "Content-Length": str(size), "X-Bz-Content-Sha1": sha1.hexdigest()})
+                with urllib.request.urlopen(req, timeout=3600) as r:
+                    r.read()
+            return True
+        except Exception as e:
+            msg = str(e)
+            print(f"B2 upload try {i + 1} failed for {name}: {msg[:200]}")
+            if "401" in msg:
+                globals()["_auth"] = None
+            time.sleep(min(300, 15 * 2 ** i))
+    return False
 
 
 def backfill(repo):
@@ -89,7 +99,7 @@ def backfill(repo):
             if upload(tmp, name):
                 done += 1
             os.remove(tmp)
-    print(f"B2 backfill: {done} files copied")
+    print(f"B2 backfill: {done} files copied this run")
 
 
 if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "backfill":
