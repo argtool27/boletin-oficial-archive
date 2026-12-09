@@ -42,13 +42,13 @@ def http(url, data=None, headers=None):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=h), timeout=60) as r:
                 body = r.read()
-            time.sleep(1.0)
+            time.sleep(2.0)
             return body
         except urllib.error.HTTPError as e:
             last = e
             if e.code == 404:
                 raise
-            time.sleep(5 * (i + 1))
+            time.sleep(90 if e.code == 429 else 5 * (i + 1))
         except Exception as e:
             last = e
             time.sleep(5 * (i + 1))
