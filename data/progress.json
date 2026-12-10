@@ -1,6 +1,6 @@
 {
 "added_last_run": 1000,
-"complete": 196,
+"complete": 201,
 "day_sections_complete": 33,
 "day_sections_total": 5736,
 "done": {
@@ -39,7 +39,12 @@
 "2026-12-05_4": 0
 },
 "done_pdf": {
+"2026-10-15_primera": "saved",
+"2026-10-15_segunda": "saved",
+"2026-10-16_cuarta": "saved",
 "2026-10-16_primera": "saved",
+"2026-10-16_segunda": "saved",
+"2026-10-16_tercera": "saved",
 "2026-10-17_cuarta": "weekend",
 "2026-10-17_primera": "weekend",
 "2026-10-17_segunda": "weekend",
@@ -268,7 +273,7 @@
 "2026-11-24 segunda: https://www.boletinoficial.gob.ar/detalleAviso/segunda/A1547995/20261124: HTTP Error 429: Too Many Requests",
 "2026-11-24 tercera: https://www.boletinoficial.gob.ar/detalleAviso/tercera/2421019/20261124: HTTP Error 429: Too Many Requests"
 ],
-"last_run": "2026-12-10T17:56:44+00:00",
+"last_run": "2026-12-10T19:56:27+00:00",
 "log_last_run": [
 "2026-12-09 cuarta: date mismatch",
 "2026-12-08 primera: HTTP 500",
