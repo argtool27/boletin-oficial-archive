@@ -1,6 +1,6 @@
 {
 "added_last_run": 1000,
-"complete": 93,
+"complete": 103,
 "day_sections_complete": 33,
 "day_sections_total": 5736,
 "done": {
@@ -39,7 +39,17 @@
 "2026-12-05_4": 0
 },
 "done_pdf": {
+"2026-11-10_primera": "no edition (HTTP 500)",
+"2026-11-10_segunda": "no edition (HTTP 500)",
+"2026-11-10_tercera": "no edition (HTTP 500)",
+"2026-11-11_cuarta": "saved",
+"2026-11-11_primera": "saved",
+"2026-11-11_segunda": "saved",
+"2026-11-11_tercera": "saved",
+"2026-11-12_cuarta": "saved",
 "2026-11-12_primera": "saved",
+"2026-11-12_segunda": "saved",
+"2026-11-12_tercera": "saved",
 "2026-11-13_cuarta": "saved",
 "2026-11-13_primera": "saved",
 "2026-11-13_segunda": "saved",
@@ -165,7 +175,7 @@
 "2026-11-24 segunda: https://www.boletinoficial.gob.ar/detalleAviso/segunda/A1547995/20261124: HTTP Error 429: Too Many Requests",
 "2026-11-24 tercera: https://www.boletinoficial.gob.ar/detalleAviso/tercera/2421019/20261124: HTTP Error 429: Too Many Requests"
 ],
-"last_run": "2026-12-10T00:48:08+00:00",
+"last_run": "2026-12-10T01:59:57+00:00",
 "log_last_run": [
 "2026-12-10 primera: date mismatch",
 "2026-12-10 segunda: date mismatch",
@@ -184,8 +194,11 @@
 "2026-12-03 cuarta: date mismatch",
 "2026-12-02 cuarta: date mismatch",
 "2026-12-01 cuarta: date mismatch",
+"2026-11-10 primera: HTTP 500",
+"2026-11-10 segunda: HTTP 500",
+"2026-11-10 tercera: HTTP 500",
 "stopped: site asked us to slow down repeatedly"
 ],
-"saved_last_run": 10,
+"saved_last_run": 7,
 "total": 5740
 }
